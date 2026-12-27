@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GB Barbershop — Painel</title>
+<style>
+  :root {
+    --fundo: #0d0d0f; --cartao: #17171b; --borda: #2a2a30;
+    --dourado: #c9a227; --dourado-claro: #e6c85a;
+    --texto: #f2f0ea; --suave: #a8a49a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--fundo); color: var(--texto);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    max-width: 640px; margin: 0 auto; padding: 20px 16px 48px;
+  }
+  header { text-align: center; padding: 8px 0 16px; }
+  header .logo { font-family: Georgia, serif; font-size: 26px;
+                 letter-spacing: 2px; color: var(--dourado); }
+  header .sub { color: var(--suave); font-size: 13px; margin-top: 2px; }
+  nav.abas { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+  nav.abas button {
+    flex: 1; min-width: 100px; padding: 11px 4px; border-radius: 12px; cursor: pointer;
+    background: var(--cartao); color: var(--suave);
+    border: 1px solid var(--borda); font-size: 14px; font-weight: 600;
+  }
+  nav.abas button.ativa { color: #111; background: var(--dourado); border-color: var(--dourado); }
+  h2 { font-size: 17px; margin: 20px 0 10px; }
+  .cartao { background: var(--cartao); border: 1px solid var(--borda);
+            border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .linha { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .suave { color: var(--suave); font-size: 13px; }
+  .dourado { color: var(--dourado-claro); font-weight: 700; }
+  label { display: block; font-size: 14px; color: var(--suave); margin: 12px 0 6px; }
+  input, select {
+    width: 100%; padding: 13px; border-radius: 12px; font-size: 16px;
+    background: var(--cartao); color: var(--texto); border: 1px solid var(--borda);
+  }
+  input:focus, select:focus { outline: none; border-color: var(--dourado); }
+  input[type="checkbox"] { width: auto; transform: scale(1.4); }
+  .grade-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button.principal {
+    width: 100%; padding: 15px; margin-top: 16px; border: none; cursor: pointer;
+    border-radius: 14px; background: var(--dourado); color: #111;
+    font-size: 16px; font-weight: 800;
+  }
+  button.mini {
+    padding: 8px 12px; border-radius: 9px; cursor: pointer; font-size: 13px;
+    font-weight: 700; border: 1px solid var(--borda);
+    background: transparent; color: var(--texto);
+  }
+  button.mini.ok { border-color: #2e9e5b; color: #5fd68f; }
+  button.mini.perigo { border-color: #c0392b; color: #ff8a7a; }
+  button.mini.dourado-btn { border-color: var(--dourado); color: var(--dourado-claro); }
+  .acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .selo { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+          text-transform: uppercase; white-space: nowrap; }
+  .selo.confirmado, .selo.concluido { background: #123d24; color: #5fd68f; }
+  .selo.aguardando_sinal { background: #4a3a08; color: var(--dourado-claro); }
+  .selo.cancelado, .selo.faltou, .selo.expirado { background: #451a14; color: #ff8a7a; }
+  .aviso { text-align: center; color: var(--suave); padding: 16px 8px; font-size: 15px; }
+  .mensagem { text-align: center; margin-top: 12px; font-size: 14px; min-height: 18px; }
+  .mensagem.ok { color: #5fd68f; } .mensagem.erro { color: #ff8a7a; }
+  .dia-grade { display: grid; grid-template-columns: 74px 1fr 1fr 44px;
+               gap: 8px; align-items: center; margin-bottom: 8px; }
+  .dia-grade .nome-dia { font-weight: 700; font-size: 14px; }
+  .dia-grade input { padding: 10px; }
+  a.whats { color: #5fd68f; text-decoration: none; font-weight: 600; }
+  .oculto { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">GB BARBERSHOP</div>
+  <div class="sub">Painel do Gabriel</div>
+</header>
+
+<!-- Login -->
+<section id="tela-login">
+  <div class="cartao">
+    <label for="token">Senha do painel</label>
+    <input id="token" type="password" placeholder="Cole a senha do painel">
+    <button class="principal" onclick="entrar()">Entrar</button>
+    <div class="mensagem erro" id="erro-login"></div>
+  </div>
+</section>
+
+<!-- Painel -->
+<main id="painel" class="oculto">
+  <nav class="abas">
+    <button id="aba-agenda" class="ativa" onclick="trocarAba('agenda')">📅 Agenda</button>
+    <button id="aba-servicos" onclick="trocarAba('servicos')">✂️ Serviços</button>
+    <button id="aba-horarios" onclick="trocarAba('horarios')">🕐 Horários</button>
+    <button id="aba-config" onclick="trocarAba('config')">⚙️ Sinal</button>
+    <button id="aba-clientes" onclick="trocarAba('clientes')">👥 Clientes</button>
+  </nav>
+
+  <!-- Agenda -->
+  <section id="secao-agenda">
+    <div class="grade-2">
+      <div><label for="agenda-de">De</label><input id="agenda-de" type="date"></div>
+      <div><label for="agenda-ate">Até</label><input id="agenda-ate" type="date"></div>
+    </div>
+    <button class="principal" onclick="carregarAgenda()">Ver agenda</button>
+    <div id="lista-agenda" style="margin-top:16px"></div>
+  </section>
+
+  <!-- Serviços -->
+  <section id="secao-servicos" class="oculto">
+    <div id="lista-servicos"></div>
+    <h2 id="titulo-form-servico">Novo serviço</h2>
+    <div class="cartao">
+      <label for="servico-nome">Nome</label>
+      <input id="servico-nome" type="text" placeholder="Ex.: Corte degradê">
+      <div class="grade-2">
+        <div><label for="servico-preco">Preço (R$)</label>
+          <input id="servico-preco" type="number" step="0.01" min="0" placeholder="35,00"></div>
+        <div><label for="servico-duracao">Duração (min)</label>
+          <input id="servico-duracao" type="number" min="5" step="5" placeholder="40"></div>
+      </div>
+      <label style="display:flex;gap:10px;align-items:center;margin-top:16px">
+        <input id="servico-ativo" type="checkbox" checked> Serviço ativo (aparece no site)
+      </label>
+      <button class="principal" onclick="salvarServico()">Salvar serviço</button>
+      <button class="mini oculto" id="cancelar-edicao" style="margin-top:10px"
+              onclick="limparFormServico()">Cancelar edição</button>
+      <div class="mensagem" id="msg-servico"></div>
+    </div>
+  </section>
+
+  <!-- Horários + bloqueios -->
+  <section id="secao-horarios" class="oculto">
+    <h2>Grade semanal</h2>
+    <div class="cartao">
+      <div id="grade-semana"></div>
+      <label for="intervalo">Intervalo entre horários (min)</label>
+      <input id="intervalo" type="number" min="5" step="5">
+      <button class="principal" onclick="salvarHorarios()">Salvar grade</button>
+      <div class="mensagem" id="msg-horarios"></div>
+    </div>
+
+    <h2>Folgas e bloqueios</h2>
+    <div id="lista-bloqueios"></div>
+    <div class="cartao">
+      <label for="bloqueio-data">Data</label>
+      <input id="bloqueio-data" type="date">
+      <div class="grade-2">
+        <div><label for="bloqueio-inicio">Das (opcional)</label>
+          <input id="bloqueio-inicio" type="time"></div>
+        <div><label for="bloqueio-fim">Até (opcional)</label>
+          <input id="bloqueio-fim" type="time"></div>
+      </div>
+      <p class="suave" style="margin-top:6px">Sem horário = dia inteiro bloqueado.</p>
+      <label for="bloqueio-motivo">Motivo</label>
+      <input id="bloqueio-motivo" type="text" placeholder="Ex.: folga, feriado, médico">
+      <button class="principal" onclick="criarBloqueio()">Bloquear</button>
+      <div class="mensagem" id="msg-bloqueio"></div>
+    </div>
+  </section>
+
+  <!-- Config do sinal -->
+  <section id="secao-config" class="oculto">
+    <h2>Sinal de agendamento</h2>
+    <div class="cartao">
+      <label style="display:flex;gap:10px;align-items:center">
+        <input id="sinal-obrigatorio" type="checkbox">
+        Exigir sinal para confirmar o horário
+      </label>
+      <label for="sinal-percentual">Percentual do sinal (%)</label>
+      <input id="sinal-percentual" type="number" min="0" max="100" step="1">
+      <p class="suave" style="margin-top:8px">
+        Com o sinal ligado, o cliente paga esse percentual na hora de agendar
+        (Pix ou cartão) e o horário só confirma depois do pagamento.
+        Desligado, o agendamento confirma direto.
+      </p>
+      <button class="principal" onclick="salvarConfig()">Salvar</button>
+      <div class="mensagem" id="msg-config"></div>
+    </div>
+  </section>
+
+  <!-- Clientes -->
+  <section id="secao-clientes" class="oculto">
+    <div id="lista-clientes"></div>
+  </section>
+</main>
+
+<script>
+// ===== Configuração =====
+const API_BASE = "https://gb-barbershop-api.datacode-cn.workers.dev";
+
+// ===== Utilidades =====
+const $ = (id) => document.getElementById(id);
+const reais = (c) => (c / 100).toLocaleString("pt-BR",
+  { style: "currency", currency: "BRL" });
+const formatarData = (iso) => iso ? iso.split("-").reverse().join("/") : "—";
+const NOMES_DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const ROTULOS_STATUS = {
+  aguardando_sinal: "Aguardando sinal", confirmado: "Confirmado",
+  concluido: "Concluído", cancelado: "Cancelado",
+  faltou: "Faltou", expirado: "Expirado",
+};
+let token = localStorage.getItem("gb-admin-token") || "";
+let servicoEditandoId = null;
+
+async function api(caminho, opcoes = {}) {
+  const resposta = await fetch(API_BASE + caminho, {
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token,
+    },
+    ...opcoes,
+  });
+  const dados = await resposta.json().catch(() => ({}));
+  if (!resposta.ok) throw new Error(dados.erro || "Erro. Tente de novo.");
+  return dados;
+}
+
+function mensagem(id, texto, ok = true) {
+  const el = $(id);
+  el.textContent = texto;
+  el.className = "mensagem " + (ok ? "ok" : "erro");
+  setTimeout(() => { el.textContent = ""; }, 4000);
+}
+
+// ===== Login =====
+async function entrar() {
+  token = $("token").value.trim();
+  try {
+    await api("/api/admin/config");
+    localStorage.setItem("gb-admin-token", token);
+    mostrarPainel();
+  } catch (e) {
+    $("erro-login").textContent = "Senha incorreta.";
+  }
+}
+
+function mostrarPainel() {
+  $("tela-login").classList.add("oculto");
+  $("painel").classList.remove("oculto");
+  const hoje = new Date();
+  const iso = (d) => d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+  $("agenda-de").value = iso(hoje);
+  $("agenda-ate").value = iso(new Date(hoje.getTime() + 6 * 86400000));
+  carregarAgenda();
+}
+
+function trocarAba(aba) {
+  for (const nome of ["agenda", "servicos", "horarios", "config", "clientes"]) {
+    $("secao-" + nome).classList.toggle("oculto", nome !== aba);
+    $("aba-" + nome).classList.toggle("ativa", nome === aba);
+  }
+  if (aba === "servicos") carregarServicos();
+  if (aba === "horarios") { carregarHorarios(); carregarBloqueios(); }
+  if (aba === "config") carregarConfig();
+  if (aba === "clientes") carregarClientes();
+}
+
+// ===== Agenda =====
+async function carregarAgenda() {
+  const de = $("agenda-de").value, ate = $("agenda-ate").value;
+  $("lista-agenda").innerHTML = '<div class="aviso">Carregando…</div>';
+  try {
+    const dados = await api(`/api/admin/agenda?de=${de}&ate=${ate}`);
+    if (!dados.agendamentos.length) {
+      $("lista-agenda").innerHTML =
+        '<div class="aviso">Nenhum agendamento no período.</div>';
+      return;
+    }
+    let diaAtual = "";
+    $("lista-agenda").innerHTML = dados.agendamentos.map((a) => {
+      const cabecalho = a.data !== diaAtual
+        ? `<h2>${formatarData(a.data)}</h2>` : "";
+      diaAtual = a.data;
+      const botoes = ["confirmado", "aguardando_sinal"].includes(a.status) ? `
+        <div class="acoes">
+          <button class="mini ok" onclick="mudarStatus('${a.agendamentoId}','concluido')">✔ Concluído</button>
+          <button class="mini" onclick="mudarStatus('${a.agendamentoId}','faltou')">Faltou</button>
+          <button class="mini perigo" onclick="mudarStatus('${a.agendamentoId}','cancelado')">Cancelar</button>
+        </div>` : "";
+      return cabecalho + `
+        <div class="cartao">
+          <div class="linha">
+            <strong>${a.hora} · ${a.cliente}</strong>
+            <span class="selo ${a.status}">${ROTULOS_STATUS[a.status]}</span>
+          </div>
+          <div class="suave" style="margin-top:4px">
+            ${a.servico} (${a.duracaoMin} min) · ${reais(a.valorCentavos)}
+            ${a.sinalCentavos > 0
+              ? `· sinal ${reais(a.sinalCentavos)} ${a.pagoEm ? "pago ✔" : "não pago"}`
+              : "· sem sinal"}
+            <br><a class="whats" target="_blank"
+               href="https://wa.me/55${a.whatsapp}">💬 ${a.whatsapp}</a>
+          </div>
+          ${botoes}
+        </div>`;
+    }).join("");
+  } catch (e) {
+    $("lista-agenda").innerHTML = `<div class="aviso">${e.message}</div>`;
+  }
+}
+
+async function mudarStatus(id, status) {
+  try {
+    await api(`/api/admin/agendamentos/${id}/status`, {
+      method: "POST", body: JSON.stringify({ status }),
+    });
+    carregarAgenda();
+  } catch (e) { alert(e.message); }
+}
+
+// ===== Serviços =====
+async function carregarServicos() {
+  const dados = await api("/api/admin/servicos");
+  $("lista-servicos").innerHTML = dados.servicos.map((s) => `
+    <div class="cartao">
+      <div class="linha">
+        <div>
+          <strong>${s.nome}</strong> ${s.ativo ? "" : '<span class="suave">(inativo)</span>'}
+          <div class="suave">${s.duracaoMin} min</div>
+        </div>
+        <span class="dourado">${reais(s.precoCentavos)}</span>
+      </div>
+      <div class="acoes">
+        <button class="mini dourado-btn"
+          onclick='editarServico(${JSON.stringify(s)})'>Editar</button>
+        <button class="mini perigo" onclick="excluirServico(${s.id})">Excluir</button>
+      </div>
+    </div>`).join("") || '<div class="aviso">Nenhum serviço cadastrado.</div>';
+}
+
+function editarServico(s) {
+  servicoEditandoId = s.id;
+  $("titulo-form-servico").textContent = "Editar serviço";
+  $("servico-nome").value = s.nome;
+  $("servico-preco").value = (s.precoCentavos / 100).toFixed(2);
+  $("servico-duracao").value = s.duracaoMin;
+  $("servico-ativo").checked = s.ativo;
+  $("cancelar-edicao").classList.remove("oculto");
+  $("titulo-form-servico").scrollIntoView({ behavior: "smooth" });
+}
+
+function limparFormServico() {
+  servicoEditandoId = null;
+  $("titulo-form-servico").textContent = "Novo serviço";
+  $("servico-nome").value = "";
+  $("servico-preco").value = "";
+  $("servico-duracao").value = "";
+  $("servico-ativo").checked = true;
+  $("cancelar-edicao").classList.add("oculto");
+}
+
+async function salvarServico() {
+  const corpo = {
+    nome: $("servico-nome").value.trim(),
+    precoCentavos: Math.round(Number($("servico-preco").value.replace(",", ".")) * 100),
+    duracaoMin: Number($("servico-duracao").value),
+    ativo: $("servico-ativo").checked,
+  };
+  try {
+    if (servicoEditandoId) {
+      await api("/api/admin/servicos/" + servicoEditandoId,
+        { method: "PUT", body: JSON.stringify(corpo) });
+    } else {
+      await api("/api/admin/servicos",
+        { method: "POST", body: JSON.stringify(corpo) });
+    }
+    limparFormServico();
+    carregarServicos();
+    mensagem("msg-servico", "Serviço salvo ✔");
+  } catch (e) { mensagem("msg-servico", e.message, false); }
+}
+
+async function excluirServico(id) {
+  if (!confirm("Excluir este serviço?")) return;
+  try {
+    const dados = await api("/api/admin/servicos/" + id, { method: "DELETE" });
+    carregarServicos();
+    mensagem("msg-servico",
+      dados.desativado
+        ? "Serviço tinha agendamentos: foi desativado (histórico preservado)."
+        : "Serviço excluído ✔");
+  } catch (e) { mensagem("msg-servico", e.message, false); }
+}
+
+// ===== Horários e bloqueios =====
+async function carregarHorarios() {
+  const [grade, config] = await Promise.all([
+    api("/api/admin/horarios"), api("/api/admin/config"),
+  ]);
+  $("grade-semana").innerHTML = grade.horarios.map((h) => `
+    <div class="dia-grade">
+      <span class="nome-dia">${NOMES_DIAS[h.diaSemana]}</span>
+      <input type="time" id="abre-${h.diaSemana}" value="${h.abre}">
+      <input type="time" id="fecha-${h.diaSemana}" value="${h.fecha}">
+      <input type="checkbox" id="ativo-${h.diaSemana}" ${h.ativo ? "checked" : ""}
+             title="Aberto neste dia">
+    </div>`).join("");
+  $("intervalo").value = config.intervaloMin;
+}
+
+async function salvarHorarios() {
+  const horarios = [0, 1, 2, 3, 4, 5, 6].map((dia) => ({
+    diaSemana: dia,
+    abre: $("abre-" + dia).value,
+    fecha: $("fecha-" + dia).value,
+    ativo: $("ativo-" + dia).checked,
+  }));
+  try {
+    await api("/api/admin/horarios",
+      { method: "PUT", body: JSON.stringify({ horarios }) });
+    await api("/api/admin/config", {
+      method: "PUT",
+      body: JSON.stringify({ intervaloMin: Number($("intervalo").value) }),
+    });
+    mensagem("msg-horarios", "Grade salva ✔");
+  } catch (e) { mensagem("msg-horarios", e.message, false); }
+}
+
+async function carregarBloqueios() {
+  const dados = await api("/api/admin/bloqueios");
+  $("lista-bloqueios").innerHTML = dados.bloqueios.map((b) => `
+    <div class="cartao linha">
+      <div>
+        <strong>${formatarData(b.data)}</strong>
+        <span class="suave">${b.horaInicio ? `${b.horaInicio}–${b.horaFim}` : "dia inteiro"}
+        ${b.motivo ? "· " + b.motivo : ""}</span>
+      </div>
+      <button class="mini perigo" onclick="excluirBloqueio(${b.id})">Remover</button>
+    </div>`).join("") || '<div class="aviso">Nenhum bloqueio cadastrado.</div>';
+}
+
+async function criarBloqueio() {
+  try {
+    await api("/api/admin/bloqueios", {
+      method: "POST",
+      body: JSON.stringify({
+        data: $("bloqueio-data").value,
+        horaInicio: $("bloqueio-inicio").value || null,
+        horaFim: $("bloqueio-fim").value || null,
+        motivo: $("bloqueio-motivo").value.trim(),
+      }),
+    });
+    carregarBloqueios();
+    mensagem("msg-bloqueio", "Bloqueio criado ✔");
+  } catch (e) { mensagem("msg-bloqueio", e.message, false); }
+}
+
+async function excluirBloqueio(id) {
+  try {
+    await api("/api/admin/bloqueios/" + id, { method: "DELETE" });
+    carregarBloqueios();
+  } catch (e) { alert(e.message); }
+}
+
+// ===== Config do sinal =====
+async function carregarConfig() {
+  const config = await api("/api/admin/config");
+  $("sinal-obrigatorio").checked = config.sinalObrigatorio;
+  $("sinal-percentual").value = config.sinalPercentual;
+}
+
+async function salvarConfig() {
+  try {
+    await api("/api/admin/config", {
+      method: "PUT",
+      body: JSON.stringify({
+        sinalObrigatorio: $("sinal-obrigatorio").checked,
+        sinalPercentual: Number($("sinal-percentual").value),
+      }),
+    });
+    mensagem("msg-config", "Configuração salva ✔");
+  } catch (e) { mensagem("msg-config", e.message, false); }
+}
+
+// ===== Clientes =====
+async function carregarClientes() {
+  const dados = await api("/api/admin/clientes");
+  $("lista-clientes").innerHTML = dados.clientes.map((c) => `
+    <div class="cartao linha">
+      <div>
+        <strong>${c.nome}</strong>
+        <div class="suave">
+          <a class="whats" target="_blank" href="https://wa.me/55${c.whatsapp}">💬 ${c.whatsapp}</a>
+          · última visita: ${formatarData(c.ultimaVisita)}
+        </div>
+      </div>
+      <div style="text-align:right">
+        <span class="dourado">${c.totalCortes}</span>
+        <div class="suave">corte${c.totalCortes === 1 ? "" : "s"}</div>
+      </div>
+    </div>`).join("") || '<div class="aviso">Nenhum cliente ainda.</div>';
+}
+
+// ===== Início =====
+if (token) {
+  api("/api/admin/config").then(mostrarPainel).catch(() => {});
+}
+</script>
+</body>
+</html>

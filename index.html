@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GB Barbershop — Agendamento</title>
+<style>
+  :root {
+    --fundo: #0d0d0f;
+    --cartao: #17171b;
+    --borda: #2a2a30;
+    --dourado: #c9a227;
+    --dourado-claro: #e6c85a;
+    --texto: #f2f0ea;
+    --suave: #a8a49a;
+    --verde: #2e9e5b;
+    --vermelho: #c0392b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--fundo); color: var(--texto);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    max-width: 560px; margin: 0 auto; padding: 20px 16px 48px;
+  }
+  header { text-align: center; padding: 12px 0 20px; }
+  header .logo {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 34px; letter-spacing: 2px; color: var(--dourado);
+  }
+  header .sub { color: var(--suave); font-size: 14px; margin-top: 4px; }
+  header .linha {
+    width: 72px; height: 2px; background: var(--dourado);
+    margin: 14px auto 0; border-radius: 2px;
+  }
+  nav.abas { display: flex; gap: 8px; margin-bottom: 20px; }
+  nav.abas button {
+    flex: 1; padding: 12px; border-radius: 12px; cursor: pointer;
+    background: var(--cartao); color: var(--suave);
+    border: 1px solid var(--borda); font-size: 15px; font-weight: 600;
+  }
+  nav.abas button.ativa {
+    color: #111; background: var(--dourado); border-color: var(--dourado);
+  }
+  h2 { font-size: 17px; margin: 22px 0 10px; }
+  h2 .passo { color: var(--dourado); }
+  .cartao {
+    background: var(--cartao); border: 1px solid var(--borda);
+    border-radius: 14px; padding: 14px; margin-bottom: 10px;
+  }
+  .servico { display: flex; justify-content: space-between; align-items: center;
+             cursor: pointer; }
+  .servico.selecionado { border-color: var(--dourado);
+                         box-shadow: 0 0 0 1px var(--dourado); }
+  .servico .nome { font-weight: 700; font-size: 16px; }
+  .servico .duracao { color: var(--suave); font-size: 13px; margin-top: 2px; }
+  .servico .preco { color: var(--dourado-claro); font-weight: 700; font-size: 17px; }
+  .dias { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+  .dia {
+    min-width: 62px; text-align: center; padding: 10px 4px; cursor: pointer;
+    background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px;
+  }
+  .dia .semana { font-size: 12px; color: var(--suave); text-transform: uppercase; }
+  .dia .numero { font-size: 19px; font-weight: 700; margin-top: 2px; }
+  .dia.selecionado { background: var(--dourado); color: #111; border-color: var(--dourado); }
+  .dia.selecionado .semana { color: #444; }
+  .horarios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .horario {
+    padding: 12px 0; text-align: center; border-radius: 10px; cursor: pointer;
+    background: var(--cartao); border: 1px solid var(--borda);
+    font-size: 15px; font-weight: 600; min-height: 46px;
+  }
+  .horario.selecionado { background: var(--dourado); color: #111; border-color: var(--dourado); }
+  .horario.ocupado { opacity: .32; text-decoration: line-through; cursor: default; }
+  label { display: block; font-size: 14px; color: var(--suave); margin: 14px 0 6px; }
+  input {
+    width: 100%; padding: 14px; border-radius: 12px; font-size: 16px;
+    background: var(--cartao); color: var(--texto); border: 1px solid var(--borda);
+  }
+  input:focus { outline: none; border-color: var(--dourado); }
+  .resumo { color: var(--suave); font-size: 14px; line-height: 1.6; }
+  .resumo strong { color: var(--texto); }
+  .resumo .sinal { color: var(--dourado-claro); font-weight: 700; }
+  button.principal {
+    width: 100%; padding: 16px; margin-top: 20px; border: none; cursor: pointer;
+    border-radius: 14px; background: var(--dourado); color: #111;
+    font-size: 17px; font-weight: 800;
+  }
+  button.principal:disabled { opacity: .45; cursor: default; }
+  button.secundario {
+    width: 100%; padding: 14px; margin-top: 10px; cursor: pointer;
+    border-radius: 14px; background: transparent; color: var(--dourado-claro);
+    border: 1px solid var(--dourado); font-size: 15px; font-weight: 700;
+  }
+  .aviso { text-align: center; color: var(--suave); padding: 18px 8px; font-size: 15px; }
+  .erro { color: #ff8a7a; text-align: center; margin-top: 14px; font-size: 15px; }
+  .sucesso { text-align: center; padding: 10px 4px; }
+  .sucesso .icone { font-size: 52px; }
+  .sucesso h2 { margin-top: 8px; }
+  .contador { color: var(--dourado-claro); font-weight: 700; }
+  .historico-item { display: flex; justify-content: space-between; gap: 10px; }
+  .historico-item .quando { color: var(--suave); font-size: 13px; margin-top: 2px; }
+  .selo {
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+    text-transform: uppercase; white-space: nowrap; height: fit-content;
+  }
+  .selo.confirmado, .selo.concluido { background: #123d24; color: #5fd68f; }
+  .selo.aguardando_sinal { background: #4a3a08; color: var(--dourado-claro); }
+  .selo.cancelado, .selo.faltou, .selo.expirado { background: #451a14; color: #ff8a7a; }
+  .oculto { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">GB BARBERSHOP</div>
+  <div class="sub">Gabriel Oliveira · Medeiros Neto — BA</div>
+  <div class="linha"></div>
+</header>
+
+<nav class="abas">
+  <button id="aba-agendar" class="ativa" onclick="trocarAba('agendar')">✂️ Agendar</button>
+  <button id="aba-historico" onclick="trocarAba('historico')">📋 Meus cortes</button>
+</nav>
+
+<!-- ============ AGENDAR ============ -->
+<main id="tela-agendar">
+  <div id="fluxo">
+    <h2><span class="passo">1.</span> Escolha o serviço</h2>
+    <div id="lista-servicos"><div class="aviso">Carregando serviços…</div></div>
+
+    <div id="bloco-dia" class="oculto">
+      <h2><span class="passo">2.</span> Escolha o dia</h2>
+      <div id="lista-dias" class="dias"></div>
+    </div>
+
+    <div id="bloco-hora" class="oculto">
+      <h2><span class="passo">3.</span> Escolha o horário</h2>
+      <div id="lista-horarios"></div>
+    </div>
+
+    <div id="bloco-dados" class="oculto">
+      <h2><span class="passo">4.</span> Seus dados</h2>
+      <label for="nome">Nome</label>
+      <input id="nome" type="text" placeholder="Seu nome" autocomplete="name">
+      <label for="whatsapp">WhatsApp (com DDD)</label>
+      <input id="whatsapp" type="tel" placeholder="(73) 99999-9999" autocomplete="tel">
+      <div class="cartao" style="margin-top:16px">
+        <div class="resumo" id="resumo"></div>
+      </div>
+      <button class="principal" id="botao-confirmar" onclick="confirmarAgendamento()">
+        Confirmar agendamento
+      </button>
+      <div class="erro oculto" id="erro-agendar"></div>
+    </div>
+  </div>
+
+  <div id="tela-pagamento" class="oculto">
+    <div class="cartao sucesso">
+      <div class="icone">⏳</div>
+      <h2>Quase lá!</h2>
+      <div class="resumo" id="resumo-pagamento"></div>
+      <p class="resumo" style="margin-top:10px">
+        Pague o sinal para garantir seu horário.
+        Você tem <span class="contador" id="contador">15:00</span>
+      </p>
+      <button class="principal" id="botao-pagar">Pagar sinal (Pix ou cartão)</button>
+      <div class="erro oculto" id="erro-pagamento"></div>
+    </div>
+  </div>
+
+  <div id="tela-confirmado" class="oculto">
+    <div class="cartao sucesso">
+      <div class="icone">✅</div>
+      <h2>Horário garantido!</h2>
+      <div class="resumo" id="resumo-confirmado"></div>
+      <button class="secundario" onclick="location.reload()">Agendar outro horário</button>
+    </div>
+  </div>
+</main>
+
+<!-- ============ HISTÓRICO ============ -->
+<main id="tela-historico" class="oculto">
+  <h2>Meus cortes</h2>
+  <p class="resumo">Informe o WhatsApp usado no agendamento para ver seu histórico.</p>
+  <label for="whatsapp-historico">WhatsApp (com DDD)</label>
+  <input id="whatsapp-historico" type="tel" placeholder="(73) 99999-9999">
+  <button class="principal" onclick="buscarHistorico()">Ver meu histórico</button>
+  <div id="resultado-historico" style="margin-top:18px"></div>
+</main>
+
+<script>
+// ===== Configuração =====
+const API_BASE = "https://gb-barbershop-api.datacode-cn.workers.dev";
+
+// ===== Estado =====
+let servicos = [];
+let sinalPercentual = 30;
+let sinalObrigatorio = true;
+let servicoSelecionado = null;
+let dataSelecionada = null;
+let horaSelecionada = null;
+let agendamentoAtual = null;
+let timerContador = null;
+let timerStatus = null;
+
+// ===== Utilidades =====
+const $ = (id) => document.getElementById(id);
+const reais = (centavos) =>
+  (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const soDigitos = (s) => String(s || "").replace(/\D/g, "");
+const DIAS_SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const ROTULOS_STATUS = {
+  aguardando_sinal: "Aguardando sinal",
+  confirmado: "Confirmado",
+  concluido: "Concluído",
+  cancelado: "Cancelado",
+  faltou: "Faltou",
+  expirado: "Expirado",
+};
+
+function formatarData(dataISO) {
+  const [ano, mes, dia] = dataISO.split("-");
+  return `${dia}/${mes}/${ano}`;
+}
+
+async function api(caminho, opcoes = {}) {
+  const resposta = await fetch(API_BASE + caminho, {
+    headers: { "Content-Type": "application/json" },
+    ...opcoes,
+  });
+  const dados = await resposta.json().catch(() => ({}));
+  if (!resposta.ok) throw new Error(dados.erro || "Algo deu errado. Tente de novo.");
+  return dados;
+}
+
+function trocarAba(aba) {
+  $("tela-agendar").classList.toggle("oculto", aba !== "agendar");
+  $("tela-historico").classList.toggle("oculto", aba !== "historico");
+  $("aba-agendar").classList.toggle("ativa", aba === "agendar");
+  $("aba-historico").classList.toggle("ativa", aba === "historico");
+}
+
+// ===== Passo 1: serviços =====
+async function carregarServicos() {
+  try {
+    const dados = await api("/api/servicos");
+    servicos = dados.servicos;
+    sinalPercentual = dados.sinalPercentual;
+    sinalObrigatorio = dados.sinalObrigatorio;
+    $("lista-servicos").innerHTML = servicos.map((s) => `
+      <div class="cartao servico" id="servico-${s.id}" onclick="selecionarServico(${s.id})">
+        <div>
+          <div class="nome">${s.nome}</div>
+          <div class="duracao">⏱ ${s.duracaoMin} min</div>
+        </div>
+        <div class="preco">${reais(s.precoCentavos)}</div>
+      </div>`).join("") || '<div class="aviso">Nenhum serviço disponível no momento.</div>';
+  } catch (e) {
+    $("lista-servicos").innerHTML =
+      `<div class="aviso">Não foi possível carregar. Verifique sua internet e recarregue a página.</div>`;
+  }
+}
+
+function selecionarServico(id) {
+  servicoSelecionado = servicos.find((s) => s.id === id);
+  document.querySelectorAll(".servico").forEach((el) =>
+    el.classList.toggle("selecionado", el.id === "servico-" + id));
+  horaSelecionada = null;
+  $("bloco-dia").classList.remove("oculto");
+  montarDias();
+  if (dataSelecionada) carregarHorarios();
+  atualizarResumo();
+}
+
+// ===== Passo 2: dias (próximos 14) =====
+function montarDias() {
+  const hoje = new Date();
+  let html = "";
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i);
+    const iso = d.getFullYear() + "-" +
+      String(d.getMonth() + 1).padStart(2, "0") + "-" +
+      String(d.getDate()).padStart(2, "0");
+    html += `
+      <div class="dia ${iso === dataSelecionada ? "selecionado" : ""}"
+           id="dia-${iso}" onclick="selecionarDia('${iso}')">
+        <div class="semana">${i === 0 ? "hoje" : DIAS_SEMANA[d.getDay()]}</div>
+        <div class="numero">${d.getDate()}</div>
+      </div>`;
+  }
+  $("lista-dias").innerHTML = html;
+}
+
+function selecionarDia(iso) {
+  dataSelecionada = iso;
+  horaSelecionada = null;
+  document.querySelectorAll(".dia").forEach((el) =>
+    el.classList.toggle("selecionado", el.id === "dia-" + iso));
+  carregarHorarios();
+  atualizarResumo();
+}
+
+// ===== Passo 3: horários =====
+async function carregarHorarios() {
+  if (!servicoSelecionado || !dataSelecionada) return;
+  $("bloco-hora").classList.remove("oculto");
+  $("lista-horarios").innerHTML = '<div class="aviso">Buscando horários…</div>';
+  try {
+    const dados = await api(
+      `/api/disponibilidade?data=${dataSelecionada}&servicoId=${servicoSelecionado.id}`);
+    if (!dados.aberto) {
+      $("lista-horarios").innerHTML =
+        '<div class="aviso">Barbearia fechada neste dia. Escolha outro dia 🙂</div>';
+      return;
+    }
+    if (!dados.horarios.some((h) => h.livre)) {
+      $("lista-horarios").innerHTML =
+        '<div class="aviso">Sem horários livres neste dia. Tente outro dia.</div>';
+      return;
+    }
+    $("lista-horarios").innerHTML = '<div class="horarios">' +
+      dados.horarios.map((h) => `
+        <div class="horario ${h.livre ? "" : "ocupado"} ${h.hora === horaSelecionada ? "selecionado" : ""}"
+             ${h.livre ? `onclick="selecionarHora('${h.hora}')"` : ""}>${h.hora}</div>`
+      ).join("") + "</div>";
+  } catch (e) {
+    $("lista-horarios").innerHTML =
+      '<div class="aviso">Erro ao buscar horários. Tente de novo.</div>';
+  }
+}
+
+function selecionarHora(hora) {
+  horaSelecionada = hora;
+  document.querySelectorAll(".horario").forEach((el) =>
+    el.classList.toggle("selecionado", el.textContent.trim() === hora));
+  $("bloco-dados").classList.remove("oculto");
+  atualizarResumo();
+  $("bloco-dados").scrollIntoView({ behavior: "smooth" });
+}
+
+// ===== Passo 4: dados + confirmar =====
+function atualizarResumo() {
+  if (!servicoSelecionado || !dataSelecionada || !horaSelecionada) return;
+  const sinal = sinalObrigatorio
+    ? Math.round(servicoSelecionado.precoCentavos * sinalPercentual / 100)
+    : 0;
+  $("resumo").innerHTML = `
+    <strong>${servicoSelecionado.nome}</strong> · ${formatarData(dataSelecionada)}
+    às <strong>${horaSelecionada}</strong><br>
+    Valor: <strong>${reais(servicoSelecionado.precoCentavos)}</strong>
+    ${sinal > 0
+      ? `<br>Sinal para garantir o horário (${sinalPercentual}%):
+           <span class="sinal">${reais(sinal)}</span> — o restante você paga na barbearia.`
+      : "<br>Sem sinal: é só confirmar e comparecer 🙂"}`;
+  $("botao-confirmar").textContent = sinal > 0
+    ? `Confirmar e pagar sinal de ${reais(sinal)}`
+    : "Confirmar agendamento";
+}
+
+async function confirmarAgendamento() {
+  const nome = $("nome").value.trim();
+  const whatsapp = soDigitos($("whatsapp").value);
+  const erroEl = $("erro-agendar");
+  erroEl.classList.add("oculto");
+  if (nome.length < 2) return mostrarErro(erroEl, "Informe seu nome.");
+  if (whatsapp.length < 10) return mostrarErro(erroEl, "Informe um WhatsApp válido com DDD.");
+
+  const botao = $("botao-confirmar");
+  botao.disabled = true;
+  botao.textContent = "Agendando…";
+  try {
+    agendamentoAtual = await api("/api/agendamentos", {
+      method: "POST",
+      body: JSON.stringify({
+        servicoId: servicoSelecionado.id,
+        data: dataSelecionada,
+        hora: horaSelecionada,
+        nome, whatsapp,
+      }),
+    });
+    localStorage.setItem("gb-whatsapp", whatsapp);
+    localStorage.setItem("gb-nome", nome);
+    if (agendamentoAtual.status === "confirmado") {
+      mostrarConfirmado();
+    } else {
+      mostrarPagamento();
+    }
+  } catch (e) {
+    mostrarErro(erroEl, e.message);
+    if (e.message.includes("ocupado")) carregarHorarios();
+  } finally {
+    botao.disabled = false;
+    atualizarResumo();
+  }
+}
+
+function mostrarErro(el, mensagem) {
+  el.textContent = mensagem;
+  el.classList.remove("oculto");
+}
+
+function textoResumoAgendamento(a) {
+  return `<strong>${a.servico}</strong> · ${formatarData(a.data)} às <strong>${a.hora}</strong><br>
+          Valor: <strong>${reais(a.valorCentavos)}</strong>` +
+    (a.sinalCentavos > 0
+      ? `<br>Sinal: <span class="sinal">${reais(a.sinalCentavos)}</span>` +
+        ` · Restante na barbearia: <strong>${reais(a.valorCentavos - a.sinalCentavos)}</strong>`
+      : "");
+}
+
+// ===== Pagamento do sinal =====
+function mostrarPagamento() {
+  $("fluxo").classList.add("oculto");
+  $("tela-pagamento").classList.remove("oculto");
+  $("resumo-pagamento").innerHTML = textoResumoAgendamento(agendamentoAtual);
+  $("botao-pagar").onclick = () => {
+    window.open(agendamentoAtual.checkoutUrl, "_blank");
+  };
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const expira = new Date(agendamentoAtual.expiraEm).getTime();
+  clearInterval(timerContador);
+  timerContador = setInterval(() => {
+    const restante = Math.max(0, expira - Date.now());
+    const min = String(Math.floor(restante / 60000)).padStart(2, "0");
+    const seg = String(Math.floor((restante % 60000) / 1000)).padStart(2, "0");
+    $("contador").textContent = `${min}:${seg}`;
+    if (restante === 0) clearInterval(timerContador);
+  }, 500);
+
+  clearInterval(timerStatus);
+  timerStatus = setInterval(verificarStatus, 4000);
+}
+
+async function verificarStatus() {
+  try {
+    const dados = await api("/api/agendamentos/" + agendamentoAtual.agendamentoId);
+    if (dados.status === "confirmado") {
+      clearInterval(timerStatus);
+      clearInterval(timerContador);
+      agendamentoAtual = { ...agendamentoAtual, ...dados };
+      mostrarConfirmado();
+    } else if (dados.status === "expirado" || dados.status === "cancelado") {
+      clearInterval(timerStatus);
+      clearInterval(timerContador);
+      mostrarErro($("erro-pagamento"),
+        "O prazo do sinal venceu e o horário foi liberado. Recarregue a página para agendar de novo.");
+      $("botao-pagar").disabled = true;
+    }
+  } catch (e) { /* tenta de novo no próximo ciclo */ }
+}
+
+function mostrarConfirmado() {
+  $("fluxo").classList.add("oculto");
+  $("tela-pagamento").classList.add("oculto");
+  $("tela-confirmado").classList.remove("oculto");
+  $("resumo-confirmado").innerHTML = textoResumoAgendamento(agendamentoAtual);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ===== Histórico =====
+async function buscarHistorico() {
+  const whatsapp = soDigitos($("whatsapp-historico").value);
+  const alvo = $("resultado-historico");
+  if (whatsapp.length < 10) {
+    alvo.innerHTML = '<div class="aviso">Informe um WhatsApp válido com DDD.</div>';
+    return;
+  }
+  alvo.innerHTML = '<div class="aviso">Buscando…</div>';
+  try {
+    const dados = await api("/api/clientes/" + whatsapp + "/historico");
+    localStorage.setItem("gb-whatsapp", whatsapp);
+    if (!dados.agendamentos.length) {
+      alvo.innerHTML = '<div class="aviso">Nenhum agendamento encontrado para este WhatsApp.</div>';
+      return;
+    }
+    alvo.innerHTML =
+      (dados.nome ? `<p class="resumo" style="margin-bottom:12px">Olá, <strong>${dados.nome}</strong> 👋</p>` : "") +
+      dados.agendamentos.map((a) => `
+        <div class="cartao historico-item">
+          <div>
+            <strong>${a.servico}</strong> · ${reais(a.valorCentavos)}
+            <div class="quando">${formatarData(a.data)} às ${a.hora}</div>
+          </div>
+          <span class="selo ${a.status}">${ROTULOS_STATUS[a.status] || a.status}</span>
+        </div>`).join("");
+  } catch (e) {
+    alvo.innerHTML = '<div class="aviso">Erro ao buscar. Tente de novo.</div>';
+  }
+}
+
+// ===== Início =====
+$("nome").value = localStorage.getItem("gb-nome") || "";
+$("whatsapp").value = localStorage.getItem("gb-whatsapp") || "";
+$("whatsapp-historico").value = localStorage.getItem("gb-whatsapp") || "";
+carregarServicos();
+</script>
+</body>
+</html>
